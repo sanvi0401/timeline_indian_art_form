@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Timeline - Indian Art Forms</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #2c1810 0%, #8b4513 50%, #daa520 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #f4e4bc;
+            border-bottom: 3px solid #daa520;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            font-style: italic;
+        }
+
+        .timeline-container {
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .period {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            border: 3px solid #daa520;
+            transition: all 0.3s ease;
+        }
+
+        .period:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        .period h2 {
+            color: #8b4513;
+            font-size: 1.8em;
+            margin-bottom: 10px;
+            text-align: center;
+            border-bottom: 2px solid #daa520;
+            padding-bottom: 10px;
+        }
+
+        .period .date {
+            color: #cd853f;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .artifacts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .artifact {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px;
+            border: 2px solid #daa520;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .artifact:hover {
+            transform: scale(1.02);
+            border-color: #ff6b35;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .artifact h3 {
+            color: #8b4513;
+            margin-bottom: 8px;
+            font-size: 1.2em;
+        }
+
+        .artifact .artifact-period {
+            color: #cd853f;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .artifact p {
+            color: #555;
+            font-size: 0.95em;
+            line-height: 1.4;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #f4e4bc 0%, #fff 100%);
+            margin: 3% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            border: 3px solid #daa520;
+            position: relative;
+        }
+
+        .close {
+            color: #8b4513;
+            position: absolute;
+            right: 20px;
+            top: 15px;
+            font-size: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close:hover {
+            color: #ff6b35;
+        }
+
+        .modal h2 {
+            color: #8b4513;
+            margin-bottom: 15px;
+            font-size: 2em;
+            text-align: center;
+            border-bottom: 3px solid #daa520;
+            padding-bottom: 10px;
+        }
+
+        .modal p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+            color: #444;
+        }
+
+        .significance {
+            background: rgba(218, 165, 32, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 5px solid #daa520;
+            margin: 20px 0;
+        }
+
+        .significance h4 {
+            color: #8b4513;
+            margin-bottom: 10px;
+        }
+
+        .legend {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            max-width: 800px;
+            margin: 30px auto;
+        }
+
+        .legend h3 {
+            color: #8b4513;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .artifacts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 5% auto;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Journey Through Indian Art Forms</h1>
+        <p>Explore the Rich Heritage of Indian Artistic Traditions</p>
+    </div>
+
+    <div class="legend">
+        <h3>Interactive Timeline Guide</h3>
+        <p>Click on any artifact to explore detailed information about Indian art treasures through the ages</p>
+    </div>
+
+    <div class="timeline-container">
+        <!-- Indus Valley Period -->
+        <div class="period">
+            <h2>Indus Valley Civilization</h2>
+            <div class="date">3300-1300 BCE</div>
+            <p>The Indus Valley Civilization was one of the world's earliest urban civilizations, noted for sophisticated city planning, advanced drainage systems, and remarkable artistic achievements.</p>
+            
+            <div class="artifacts-grid">
+                <div class="artifact" onclick="showArtifact('dancing-girl')">
+                    <h3>🏛 Dancing Girl of Mohenjo-daro</h3>
+                    <div class="artifact-period">2500-1500 BCE</div>
+                    <p>A prehistoric bronze sculpture representing one of the earliest known works of art from the Indian subcontinent.</p>
+                </div>
+                
+                <div class="artifact" onclick="showArtifact('priest-king')">
+                    <h3>👑 Priest-King of Mohenjo-daro</h3>
+                    <div class="artifact-period">2000-1900 BCE</div>
+                    <p>A steatite sculpture with trefoil-patterned robe, providing insight into Indus Valley social structure.</p>
+                </div>
+                
+                <div class="artifact" onclick="showArtifact('harappan-seals')">
+                    <h3>🔖 Harappan Seals</h3>
+                    <div class="artifact-period">2600-1900 BCE</div>
+                    <p>Square stamp seals featuring animals and undeciphered script, evidence of early writing and trade.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mauryan Period -->
+        <div class="period">
+            <h2>Mauryan Empire</h2>
+            <div class="date">322-185 BCE</div>
+            <p>The Mauryan Empire established the tradition of royal patronage of art and introduced Buddhist themes that dominated Indian art for centuries.</p>
+            
+            <div class="artifacts-grid">
+                <div class="artifact" onclick="showArtifact('ashoka-pillar')">
+                    <h3>🏛 Ashoka Pillars</h3>
+                    <div class="artifact-period">3rd century BCE</div>
+                    <p>Monumental columns with edicts promoting Buddhist dharma, representing the first major imperial art in India.</p>
+                </div>
+                
+                <div class="artifact" onclick="showArtifact('lion-capital')">
+                    <h3>🦁 Lion Capital of Ashoka</h3>
+                    <div class="artifact-period">250 BCE</div>
+                    <p>Four lions sculpture from Sarnath, now India's national emblem, symbolizing the spread of dharma.</p>
+                </div>
+                
+                <div class="artifact" onclick="showArtifact('yakshi-sculpture')">
+                    <h3>🎭 Yakshi Sculptures</h3>
+                    <div class="artifact-period">3rd-1st century BCE</div>
+                    <p>Female nature spirits carved in stone, representing fertility and the nurturing aspect of nature.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gupta Period -->
+        <div class="period">
+            <h2>Gupta Period - Golden Age</h2>
+            <div class="date">320-550 CE</div>
+            <p>Often called the Golden Age of India, the Gupta period established classical standards that influenced Indian art for centuries.</p>
+            
+            <div class="artifacts-grid">
+                <div class="artifact" onclick="showArtifact('ajanta-caves')">
+                    <h3>🎨 Ajanta Cave Paintings</h3>
+                    <div class="artifact-period">2nd century BCE - 6th century CE</div>
+                    <p>Masterpieces of Buddhist art depicting Jataka tales and Buddha's life with remarkable artistic skill.</p>
+                </div>
+                
+                <div class="artifact" onclick="showArtifact('buddha-sarnath')">
+                    <h3>🧘 Buddha from Sarnath</h3>
+                    <div class="artifact-period">5th century CE</div>
+                    <p>The pinnacle of Gupta sculpture, establishing the iconographic standard for Buddha images across Asia.</p>
+                </div>
+                
+                <div class="artifact" onclick="showArtifact('gupta-coins')">
+                    <h3>🪙 Gupta Gold Coins</h3>
+                    <div class="artifact-period">4th-6th century CE</div>
+                    <p>Masterpieces of numismatic art featuring detailed portraits and demonstrating economic prosperity.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Medieval Period -->
+        <div class="period">
+            <h2>Medieval Period</h2>
+            <div class="date">600-1200 CE</div>
+            <p>The medieval period witnessed the maturation of Hindu temple architecture and sculpture, with regional kingdoms developing distinct artistic styles.</p>
+            
+            <div class="artifacts-grid">
+                <div class="artifact" onclick="showArtifact('khajuraho')">
+                    <h3>🏛 Khajuraho Temples</h3>
+                    <div class="artifact-period">950-1050 CE</div>
+                    <p>Stunning temple complex with intricate sculptures representing the pinnacle of medieval Indian architecture.</p>
+                </div>
+                
+                <div class="artifact" onclick="showArtifact('chola-bronze')">
+                    <h3>⚱ Chola Bronze Sculptures</h3>
+                    <div class="artifact-period">9th-13th century CE</div>
+                    <p>The famous Nataraja and other bronzes representing the finest achievement in Indian bronze casting.</p>
+                </div>
+                
+                <div class="artifact" onclick="showArtifact('ellora-caves')">
+                    <h3>⛰ Ellora Caves</h3>
+                    <div class="artifact-period">6th-10th century CE</div>
+                    <p>Rock-cut monastery-temple complex demonstrating religious tolerance and artistic synthesis.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mughal Period -->
+        <div class="period">
+            <h2>Mughal Empire</h2>
+            <div class="date">1526-1857 CE</div>
+            <p>The Mughal period created a synthesis of Indian, Persian, and Central Asian artistic traditions, establishing Indo-Islamic art forms.</p>
+            
+            <div class="artifacts-grid">
+                <div class="artifact" onclick="showArtifact('taj-mahal')">
+                    <h3>🕌 Taj Mahal</h3>
+                    <div class="artifact-period">1632-1653 CE</div>
+                    <p>White marble mausoleum representing the pinnacle of Mughal architecture and symbol of eternal love.</p>
+                </div>
+                
+                <div class="artifact" onclick="showArtifact('mughal-miniature')">
+                    <h3>🎨 Mughal Miniature Paintings</h3>
+                    <div class="artifact-period">16th-18th century CE</div>
+                    <p>Highly detailed court paintings fusing Persian, Indian, and European artistic traditions.</p>
+                </div>
+                
+                <div class="artifact" onclick="showArtifact('red-fort')">
+                    <h3>🏰 Red Fort (Lal Qila)</h3>
+                    <div class="artifact-period">1638-1648 CE</div>
+                    <p>Fortified palace serving as the main residence of Mughal emperors and symbol of imperial power.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="artifactModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Artifact data
+        var artifactData = {
+            'dancing-girl': {
+                title: 'Dancing Girl of Mohenjo-daro',
+                period: 'Indus Valley Civilization (2500-1500 BCE)',
+                description: 'The Dancing Girl is a prehistoric bronze sculpture made during the Indus Valley Civilization, found in Mohenjo-daro in 1926. This 10.5 cm tall bronze figure represents one of the earliest known works of art from the Indian subcontinent.',
+                significance: 'This artifact demonstrates the sophisticated metallurgical skills of the Indus Valley people and provides insight into their artistic sensibilities. The confident pose and naturalistic treatment suggest a well-developed artistic tradition.',
+                context: 'Created around 2500-1500 BCE, this sculpture predates most other known bronze works by centuries. It represents the advanced urban civilization of the Indus Valley.',
+                techniques: 'Made using the lost-wax casting technique, showing remarkable technical skill for its time.'
+            },
+            'priest-king': {
+                title: 'Priest-King of Mohenjo-daro',
+                period: 'Indus Valley Civilization (2500-1500 BCE)',
+                description: 'The Priest-King is a small steatite sculpture discovered at Mohenjo-daro, measuring 17.5 cm in height. The figure wears a trefoil-patterned robe and an armband, with half-closed eyes in a meditative expression.',
+                significance: 'This sculpture provides crucial evidence of the social structure and religious practices of the Indus Valley Civilization. The formal attire and dignified pose suggest the existence of a priestly or ruling class.',
+                context: 'Dating to approximately 2000-1900 BCE, this artifact represents the mature phase of the Indus Valley Civilization.',
+                techniques: 'Carved from steatite (soapstone), showing sophisticated understanding of proportion and form.'
+            },
+            'harappan-seals': {
+                title: 'Harappan Seals',
+                period: 'Indus Valley Civilization (2600-1900 BCE)',
+                description: 'Harappan seals are small, square stamp seals made of steatite, featuring carved animals, symbols, and the undeciphered Indus script. Over 4,000 seals have been discovered.',
+                significance: 'These seals represent one of the earliest writing systems and provide evidence of trade, administration, and religious beliefs.',
+                context: 'Used primarily for trade and administrative purposes, indicating a highly organized society with extensive commercial networks.',
+                techniques: 'Carved using copper tools on steatite, then fired to harden. The precision demonstrates advanced craftsmanship.'
+            },
+            'ashoka-pillar': {
+                title: 'Ashoka Pillars',
+                period: 'Mauryan Empire (3rd century BCE)',
+                description: 'The Ashoka Pillars are columns dispersed throughout the Indian subcontinent, erected by Emperor Ashoka. These pillars contain edicts promoting Buddhist dharma.',
+                significance: 'These pillars represent the first major imperial art in India and demonstrate Ashoka\'s transformation to Buddhism.',
+                context: 'Created around 250 BCE, marking Ashoka\'s conversion after the Kalinga War.',
+                techniques: 'Carved from single pieces of sandstone, demonstrating advanced engineering and stone-working skills.'
+            },
+            'lion-capital': {
+                title: 'Lion Capital of Ashoka',
+                period: 'Mauryan Empire (250 BCE)',
+                description: 'The Lion Capital features four Asiatic lions standing back to back, originally placed atop the Ashoka Pillar at Sarnath. It has been adopted as India\'s national emblem.',
+                significance: 'This masterpiece represents the pinnacle of Mauryan art and symbolizes the spread of dharma in all directions.',
+                context: 'Created at Sarnath, where Buddha first taught the dharma, originally supporting a Wheel of Law.',
+                techniques: 'Carved from a single block of polished sandstone with extraordinary precision and naturalistic treatment.'
+            },
+            'yakshi-sculpture': {
+                title: 'Yakshi Sculptures',
+                period: 'Mauryan-Shunga Period (3rd-1st century BCE)',
+                description: 'Yakshi sculptures are female figures representing nature spirits in Hindu, Buddhist, and Jain traditions, often adorning temple gateways.',
+                significance: 'Yakshis represent the integration of folk beliefs with mainstream religious art, symbolizing fertility and abundance.',
+                context: 'These sculptures show the continuity of indigenous artistic traditions alongside imperial art.',
+                techniques: 'Carved from sandstone with attention to feminine grace, often in tribhanga pose (triple bend).'
+            },
+            'ajanta-caves': {
+                title: 'Ajanta Cave Paintings',
+                period: 'Gupta Period (2nd century BCE - 6th century CE)',
+                description: 'The Ajanta Caves contain masterpieces of Buddhist art, with paintings depicting Jataka tales and scenes from Buddha\'s life.',
+                significance: 'These paintings represent the highest achievement in ancient Indian painting, influencing art across Asia.',
+                context: 'Created over several centuries by Buddhist monks, serving as both monastery and place of worship.',
+                techniques: 'Painted using natural pigments on prepared rock surfaces, demonstrating sophisticated artistic techniques.'
+            },
+            'buddha-sarnath': {
+                title: 'Buddha from Sarnath',
+                period: 'Gupta Period (5th century CE)',
+                description: 'This sandstone sculpture shows Buddha in dharmachakra mudra, representing the pinnacle of Gupta sculpture.',
+                significance: 'This sculpture established the iconographic standard for Buddha images across Asia.',
+                context: 'Created at Sarnath, the site of Buddha\'s first sermon, influencing Buddhist art worldwide.',
+                techniques: 'Carved from Chunar sandstone with perfect understanding of anatomy and spiritual symbolism.'
+            },
+            'gupta-coins': {
+                title: 'Gupta Gold Coins',
+                period: 'Gupta Period (4th-6th century CE)',
+                description: 'Gupta gold coins are masterpieces of numismatic art, featuring detailed portraits of rulers and deities.',
+                significance: 'These coins represent economic prosperity and demonstrate high artistic standards in miniature art.',
+                context: 'Minted during the height of Gupta power, these coins circulated widely across medieval India.',
+                techniques: 'Made from pure gold with detailed die-cutting techniques and precise miniature artwork.'
+            },
+            'khajuraho': {
+                title: 'Khajuraho Temples',
+                period: 'Chandela Dynasty (950-1050 CE)',
+                description: 'The Khajuraho temples are renowned for their stunning architecture and intricate sculptural decoration.',
+                significance: 'Khajuraho represents the pinnacle of medieval Indian temple architecture and sculpture.',
+                context: 'Built by the Chandela dynasty, originally comprising 85 temples representing cosmic symbolism.',
+                techniques: 'Constructed using sandstone with intricate carving and attention to human anatomy and emotions.'
+            },
+            'chola-bronze': {
+                title: 'Chola Bronze Sculptures',
+                period: 'Chola Dynasty (9th-13th century CE)',
+                description: 'Chola bronze sculptures, particularly the Nataraja (Dancing Shiva), represent the finest achievement in Indian bronze casting.',
+                significance: 'These bronzes represent the synthesis of art, religion, and philosophy in South Indian culture.',
+                context: 'Created during the Chola period for temple rituals and processions, reflecting imperial wealth.',
+                techniques: 'Made using lost-wax casting with remarkable precision, demonstrating perfect understanding of proportion.'
+            },
+            'ellora-caves': {
+                title: 'Ellora Caves',
+                period: 'Rashtrakuta Dynasty (6th-10th century CE)',
+                description: 'The Ellora Caves represent one of the largest rock-cut monastery-temple complexes, featuring Buddhist, Hindu, and Jain monuments.',
+                significance: 'Ellora demonstrates religious tolerance and artistic synthesis of medieval India.',
+                context: 'Carved between 6th-10th centuries, serving different religious communities simultaneously.',
+                techniques: 'Carved entirely from volcanic basalt rock, representing extraordinary planning and engineering.'
+            },
+            'taj-mahal': {
+                title: 'Taj Mahal',
+                period: 'Mughal Empire (1632-1653 CE)',
+                description: 'The Taj Mahal is a white marble mausoleum built by Shah Jahan for his wife Mumtaz Mahal.',
+                significance: 'The Taj Mahal symbolizes eternal love and represents the synthesis of Indian, Persian, and Islamic traditions.',
+                context: 'Built during Shah Jahan\'s reign, employing over 20,000 artisans from across the empire.',
+                techniques: 'Constructed using white Makrana marble with intricate inlay work and perfect symmetry.'
+            },
+            'mughal-miniature': {
+                title: 'Mughal Miniature Paintings',
+                period: 'Mughal Empire (16th-18th century CE)',
+                description: 'Mughal miniature paintings are small-scale, highly detailed paintings depicting court scenes, portraits, and historical events.',
+                significance: 'These paintings represent the fusion of Persian, Indian, and European artistic traditions.',
+                context: 'Developed under emperors like Akbar, Jahangir, and Shah Jahan as historical records and artistic expression.',
+                techniques: 'Painted on paper using natural pigments and gold leaf with meticulous attention to detail.'
+            },
+            'red-fort': {
+                title: 'Red Fort (Lal Qila)',
+                period: 'Mughal Empire (1638-1648 CE)',
+                description: 'The Red Fort served as the main residence of Mughal emperors for nearly 200 years, built from red sandstone.',
+                significance: 'The Red Fort symbolizes Mughal power and continues to be a symbol of Indian sovereignty.',
+                context: 'Built by Shah Jahan when he moved the capital from Agra to Delhi.',
+                techniques: 'Constructed using red sandstone and marble, combining fortress functionality with palatial elegance.'
+            }
+        };
+
+        // Functions
+        function showArtifact(artifactId) {
+            var artifact = artifactData[artifactId];
+            var modalContent = document.getElementById('modalContent');
+            modalContent.innerHTML = 
+                '<h2>' + artifact.title + '</h2>' +
+                '<div style="text-align: center; color: #cd853f; font-size: 1.1em; margin-bottom: 15px;">' + artifact.period + '</div>' +
+                '<p>' + artifact.description + '</p>' +
+                '<div class="significance">' +
+                '<h4>Historical Significance</h4>' +
+                '<p>' + artifact.significance + '</p>' +
+                '</div>' +
+                '<p><strong>Historical Context:</strong> ' + artifact.context + '</p>' +
+                '<p><strong>Artistic Techniques:</strong> ' + artifact.techniques + '</p>';
+            
+            document.getElementById('artifactModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('artifactModal').style.display = 'none';
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            var closeBtn = document.querySelector('.close');
+            if (closeBtn) {
+                closeBtn.onclick = closeModal;
+            }
+
+            window.onclick = function(event) {
+                var modal = document.getElementById('artifactModal');
+                if (event.target === modal) {
+                    closeModal();
+                }
+            };
+
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape') {
+                    closeModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
